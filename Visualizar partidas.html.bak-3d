@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minhas partidas</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#17242d;--line:#30434b;--ink:#eef4ee;--muted:#9aadb0;--mint:#a7d9b5;--gold:#f6ca79}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% 0%,#253e3b 0,transparent 38%),var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 28px;border-bottom:1px solid var(--line)}h1{font-size:21px;letter-spacing:-.03em;margin:0}h1 span{color:var(--mint)}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.upload,button{border:1px solid #49645b;background:#233a35;color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}.upload:hover,button:hover{background:#305148}button:disabled{opacity:.4;cursor:default}.upload{display:inline-block;white-space:nowrap}input[type=file]{display:none}
+main{display:grid;grid-template-columns:280px minmax(320px,1fr) 260px;gap:18px;padding:20px 28px;max-width:1600px;margin:auto}.panel{background:#17242de8;border:1px solid var(--line);border-radius:16px;overflow:hidden}.side{height:calc(100vh - 112px);display:flex;flex-direction:column}.pad{padding:18px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px}
+input[type=search]{width:100%;background:#101c22;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;outline:none}input[type=search]:focus{border-color:var(--mint)}#count{color:var(--muted);font-size:12px;margin-top:10px}#games{overflow:auto;padding:0 8px 12px}.game{display:block;text-align:left;width:100%;background:transparent;border:1px solid transparent;padding:12px;margin:3px 0}.game:hover{background:#20342f}.game.active{background:#29443b;border-color:#5f8d76}.game strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game small{display:block;color:var(--muted);margin-top:5px}.game em{color:var(--gold);font-style:normal}
+.stage{min-width:0;display:flex;flex-direction:column;align-items:center}.stage-inner{width:min(100%,calc(100vh - 245px),590px);min-width:300px}.player{display:flex;align-items:center;justify-content:space-between;padding:10px 3px;gap:12px}.player strong{font-size:15px}.player small{color:var(--muted);margin-left:8px}.badge{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mint)}
+#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:7px solid #2a3e37;border-radius:8px;overflow:hidden;box-shadow:0 20px 50px #0007}.sq{position:relative;display:grid;place-items:center;aspect-ratio:1;font-family:"Apple Symbols","Segoe UI Symbol",serif;font-size:clamp(27px,4.6vw,54px);line-height:1;user-select:none}.light{background:#e0e8cf}.dark{background:#739381}.sq.last.light{background:#e9dda0}.sq.last.dark{background:#b1b878}.sq.white{color:#fff;text-shadow:0 2px 2px #26372d,0 0 3px #26372d}.sq.black{color:#202b28;text-shadow:0 1px 1px #cee1c7}.coord{position:absolute;font:700 10px -apple-system,sans-serif;opacity:.6;color:#20382c;text-shadow:none}.rank{top:3px;left:4px}.file{bottom:3px;right:4px}
+.controls{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px}.controls button{min-width:40px;padding:9px}.controls .play{background:#a7d9b5;color:#10251a;border:0;font-weight:700;min-width:90px}.timeline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin-top:12px}.timeline input{flex:1;accent-color:var(--mint)}#position{min-width:55px;text-align:right}
+.detail{height:calc(100vh - 112px);display:flex;flex-direction:column}.detail .pad{border-bottom:1px solid var(--line)}#summary{color:var(--muted);line-height:1.6}#summary strong{display:block;color:var(--ink);font-size:16px}#moves{overflow:auto;padding:12px;display:grid;grid-template-columns:32px 1fr 1fr;align-content:start;gap:4px}.num{color:var(--muted);padding:8px 4px}#moves button{border:0;background:transparent;text-align:left;padding:8px;color:#dce7e1}#moves button.current{background:#476c56;color:white}#note{color:#f6ca79;font-size:12px;line-height:1.5;padding:0 18px 16px}.empty{color:var(--muted);line-height:1.6}
+@media(max-width:900px){main{grid-template-columns:240px 1fr}.detail{grid-column:1/-1;height:260px}.side{height:calc(100vh - 112px)}}@media(max-width:650px){header{padding:16px}main{display:flex;flex-direction:column;padding:14px}.side{height:280px}.stage-inner{width:min(100%,460px)}.detail{height:260px}}
+</style><link rel="stylesheet" href="visual.css"><style>.game-filters{display:grid;gap:5px;margin-top:7px}.game-filters select{width:100%;box-sizing:border-box;background:#262522;color:#eee;border:1px solid #45433f;border-radius:3px;padding:5px;font:inherit;font-size:11px;color-scheme:dark}.game-filters select:focus{outline:2px solid #81b64c;outline-offset:1px}</style></head>
+<body><header><div><h1><span>♞</span> Minhas partidas</h1><div class="sub">Um jeito visual de revisitar cada lance</div></div><label class="upload">Abrir arquivo JSON<input id="file" type="file" accept=".json,application/json"></label></header>
+<main><aside class="panel side"><div class="pad"><h2>Biblioteca</h2><input id="search" type="search" placeholder="Buscar jogador, data ou ritmo"><div class="game-filters"><select id="filterColor" aria-label="Minha cor"><option value="">Todas as cores</option><option value="white">Brancas</option><option value="black">Pretas</option></select><select id="filterResult" aria-label="Resultado"><option value="">Todos os resultados</option><option value="win">Vitórias</option><option value="loss">Derrotas</option><option value="draw">Empates</option></select></div><div id="count">Abra o JSON exportado para começar</div></div><div id="games"><p class="empty pad">Escolha o arquivo <b>partidas_...json</b> exportado pelo script.</p></div></aside>
+<section class="stage"><div class="stage-inner"><div class="player"><div><strong id="topName">Pretas</strong><small id="topRating"></small></div><span class="badge">♟</span></div><div id="board" aria-label="Tabuleiro"></div><div class="player"><div><strong id="bottomName">Brancas</strong><small id="bottomRating"></small></div><button id="flip" title="Inverter tabuleiro">⇅ Inverter</button></div><div class="controls"><button id="first" title="Início">|◀</button><button id="prev" title="Lance anterior">◀</button><button id="play" class="play">▶ Reproduzir</button><button id="next" title="Próximo lance">▶</button><button id="last" title="Fim">▶|</button></div><div class="timeline"><span>Início</span><input id="seek" type="range" min="0" max="0" value="0"><span id="position">0 / 0</span></div></div></section>
+<aside class="panel detail"><div class="pad"><h2>Partida</h2><div id="summary" class="empty">Selecione uma partida para acompanhar os lances.</div></div><div class="pad"><h2>Lances</h2></div><div id="moves"></div><div id="note"></div></aside></main>
+<script>
+const $ = id => document.getElementById(id);
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const icons = {K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+let library=[], selected=-1, positions=[], moves=[], cursor=0, flipped=false, timer=null, activeGame=null;
+function fromFen(fen){const parts=fen.split(/\s+/), b=[]; for(const c of parts[0]){if(c==="/")continue; if(/[1-8]/.test(c)){for(let n=0;n<+c;n++)b.push(null)}else b.push(c)} if(b.length!==64)throw Error("FEN inválido"); return {b,white:parts[1]!=="b"}}
+const xy = i => [i%8,Math.floor(i/8)];
+const isWhite = p => p===p.toUpperCase();
+const square = s => (8-Number(s[1]))*8+s.charCodeAt(0)-97;
+function canReach(b,from,to,p,capture=false,attack=false){const [x,y]=xy(from),[X,Y]=xy(to),dx=X-x,dy=Y-y,t=p.toUpperCase(),w=isWhite(p); if(!dx&&!dy)return false; if(t==="P"){const dir=w?-1:1; if(attack)return Math.abs(dx)===1&&dy===dir; if(capture)return Math.abs(dx)===1&&dy===dir; return dx===0&&((dy===dir&&!b[to])||(dy===2*dir&&y===(w?6:1)&&!b[from+8*dir]&&!b[to]))} if(t==="N")return Math.abs(dx)*Math.abs(dy)===2; if(t==="K")return Math.max(Math.abs(dx),Math.abs(dy))===1; const diagonal=Math.abs(dx)===Math.abs(dy),straight=dx===0||dy===0; if(!((t==="B"&&diagonal)||(t==="R"&&straight)||(t==="Q"&&(diagonal||straight))))return false; const sx=Math.sign(dx),sy=Math.sign(dy); let a=x+sx,c=y+sy; while(a!==X||c!==Y){if(b[c*8+a])return false;a+=sx;c+=sy} return true}
+function moveOn(b,from,to,p,promo,capture){const a=b.slice();a[from]=null;if(p.toUpperCase()==="P"&&capture&&!a[to])a[to+(isWhite(p)?8:-8)]=null;a[to]=promo?(isWhite(p)?promo:promo.toLowerCase()):p;return a}
+function inCheck(b,white){const k=b.indexOf(white?"K":"k"); if(k<0)return true; return b.some((p,i)=>p&&isWhite(p)!==white&&canReach(b,i,k,p,true,true))}
+function advance(b,san,white){let s=san.replace(/[+#?!]+$/g,"").replace(/0/g,"O");const row=white?7:0;if(s==="O-O"||s==="O-O-O"){const short=s==="O-O",from=row*8+4,to=row*8+(short?6:2),rf=row*8+(short?7:0),rt=row*8+(short?5:3),a=b.slice();if(a[from]!==(white?"K":"k")||a[rf]!==(white?"R":"r"))throw Error("roque não reconhecido");a[to]=a[from];a[from]=null;a[rt]=a[rf];a[rf]=null;return {b:a,from,to}}
+const m=s.match(/^([KQRBN])?([a-h])?([1-8])?(x)?([a-h][1-8])(?:=([QRBN]))?$/);if(!m)throw Error("lance não reconhecido: "+san);const type=m[1]||"P",to=square(m[5]),capture=!!m[4],piece=white?type:type.toLowerCase();if(b[to]&&isWhite(b[to])===white)throw Error("destino ocupado");if(capture&&!b[to]&&type!=="P")throw Error("captura inválida");if(!capture&&b[to])throw Error("destino ocupado");let candidates=[];b.forEach((p,i)=>{if(p!==piece)return;const [x,y]=xy(i);if(m[2]&&x!==m[2].charCodeAt(0)-97)return;if(m[3]&&y!==8-Number(m[3]))return;if(!canReach(b,i,to,p,capture))return;if(type==="P"&&capture&&!b[to]&&b[to+(white?8:-8)]!==(white?"p":"P"))return;const a=moveOn(b,i,to,p,m[6],capture);if(!inCheck(a,white))candidates.push({b:a,from:i,to})});if(candidates.length!==1)throw Error("origem ambígua ou ausente: "+san);return candidates[0]}
+function parseGame(pgn){const fen=(pgn.match(/\[FEN\s+"([^"]+)"\]/)||[])[1]||START;let {b,white}=fromFen(fen);let clean=pgn.replace(/\{[^}]*\}/gs," ").replace(/\[[^\]]*\]/g," ");while(/\([^()]*\)/.test(clean))clean=clean.replace(/\([^()]*\)/g," ");clean=clean.replace(/\$\d+/g," ").replace(/\d+\.(?:\.\.)?/g," ");const tokens=clean.split(/\s+/).filter(t=>t&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));const states=[{b:b.slice(),from:-1,to:-1}], out=[];let warning="";for(const s of tokens){try{const r=advance(b,s,white);b=r.b;states.push(r);out.push(s);white=!white}catch(e){warning="Reprodução interrompida em "+s+": "+e.message;break}}return {states,out,warning}}
+function gameDate(g){return g.end_time?new Date(g.end_time*1000).toLocaleDateString("pt-BR"):"Data desconhecida"}
+function player(g,color){return g?.[color]?.username|| (color==="white"?"Brancas":"Pretas")}
+function resultOf(g){return (g.pgn?.match(/\[Result\s+"([^"]+)"\]/)||[])[1]||"—"}
+function stopPlay(){if(timer){clearInterval(timer);timer=null}$("play").textContent="▶ Reproduzir"}
+function matchesFilters(g){const color=["white","black"].find(c=>(g?.[c]?.username||"").toLowerCase()==="kaikecc")||"";const cf=$("filterColor").value,rf=$("filterResult").value;if(cf&&color!==cf)return false;if(!rf)return true;if(!color)return false;const r=resultOf(g);const outcome=r==="1/2-1/2"?"draw":r==="1-0"?(color==="white"?"win":"loss"):r==="0-1"?(color==="black"?"win":"loss"):"";return outcome===rf;}function renderGames(){const q=$("search").value.trim().toLowerCase();const box=$("games");box.replaceChildren();let shown=0;library.forEach((g,i)=>{if(!matchesFilters(g))return;const info=[player(g,"white"),player(g,"black"),gameDate(g),g.time_class||"",resultOf(g)].join(" ");if(!info.toLowerCase().includes(q))return;shown++;const btn=document.createElement("button");btn.className="game"+(i===selected?" active":"");const title=document.createElement("strong");title.textContent=player(g,"white")+" × "+player(g,"black");const sub=document.createElement("small");sub.textContent=gameDate(g)+" · "+(g.time_class||"partida")+" · "+resultOf(g);btn.append(title,sub);btn.onclick=()=>selectGame(i);box.append(btn)});$("count").textContent=shown+" de "+library.length+" partidas";if(!shown){const p=document.createElement("p");p.className="empty pad";p.textContent="Nenhuma partida encontrada.";box.append(p)}}
+function renderBoard(){const state=positions[cursor]||{b:fromFen(START).b,from:-1,to:-1};const board=$("board");board.replaceChildren();for(let n=0;n<64;n++){const i=flipped?63-n:n,[x,y]=xy(i),p=state.b[i],sq=document.createElement("div");sq.className="sq "+((x+y)%2?"dark":"light")+(i===state.from||i===state.to?" last":"")+(p?(isWhite(p)?" white":" black"):"");if(p){
+  const fallback = document.createElement("span");
+  fallback.className = "piece-fallback"; fallback.textContent = icons[p] || p;
+  fallback.setAttribute("aria-hidden", "true");
+  const img = document.createElement("img"); img.className = "piece-image";
+  const isWhite = p === p.toUpperCase();
+  const names = {p:"Peão",r:"Torre",n:"Cavalo",b:"Bispo",q:"Dama",k:"Rei"};
+  img.alt = names[p.toLowerCase()] + (isWhite ? " branco" : " preto");
+  img.onload = () => { fallback.hidden = true; };
+  img.onerror = () => { img.remove(); fallback.removeAttribute("aria-hidden"); };
+  img.src = "pecas-neo/" + (isWhite ? "w" : "b") + p.toLowerCase() + ".png";
+  if (img.complete && img.naturalWidth) fallback.hidden = true;
+  sq.append(fallback, img);
+}if(n%8===0){const rank=document.createElement("span");rank.className="coord rank";rank.textContent=8-y;sq.append(rank)}if(n>=56){const file=document.createElement("span");file.className="coord file";file.textContent=String.fromCharCode(97+x);sq.append(file)}board.append(sq)}const top=flipped?"white":"black",bottom=flipped?"black":"white";$("topName").textContent=activeGame?player(activeGame,top):(flipped?"Brancas":"Pretas");$("bottomName").textContent=activeGame?player(activeGame,bottom):(flipped?"Pretas":"Brancas");$("topRating").textContent=activeGame?.[top]?.rating||"";$("bottomRating").textContent=activeGame?.[bottom]?.rating||""}
+function renderMoves(){const box=$("moves");box.replaceChildren();for(let i=0;i<moves.length;i+=2){const num=document.createElement("span");num.className="num";num.textContent=(Math.floor(i/2)+1)+".";box.append(num);for(let j=i;j<Math.min(i+2,moves.length);j++){const b=document.createElement("button");b.textContent=moves[j];b.dataset.ply=j+1;b.onclick=()=>{stopPlay();go(j+1)};box.append(b)}if(i+1>=moves.length)box.append(document.createElement("span"))}}
+function go(n){cursor=Math.max(0,Math.min(n,positions.length-1));renderBoard();$("seek").max=Math.max(0,positions.length-1);$("seek").value=cursor;$("position").textContent=cursor+" / "+moves.length;document.querySelectorAll("#moves button").forEach(b=>b.classList.toggle("current",Number(b.dataset.ply)===cursor));const current=document.querySelector("#moves button.current");if(current){const box=$("moves"),a=current.getBoundingClientRect(),b=box.getBoundingClientRect();if(a.top<b.top)box.scrollTop-=b.top-a.top;else if(a.bottom>b.bottom)box.scrollTop+=a.bottom-b.bottom}if(cursor===0)$("moves").scrollTop=0;if(cursor===positions.length-1&&timer)stopPlay()}
+function selectGame(i){stopPlay();selected=i;activeGame=library[i];let parsed;try{if(activeGame.rules&&activeGame.rules!=="chess")throw Error("Esta variante ainda não é suportada.");if(!activeGame.pgn)throw Error("Esta partida não contém PGN.");parsed=parseGame(activeGame.pgn)}catch(e){parsed={states:[{b:fromFen(START).b,from:-1,to:-1}],out:[],warning:e.message}}positions=parsed.states;moves=parsed.out;cursor=0;const summary=$("summary");summary.replaceChildren();const strong=document.createElement("strong");strong.textContent=player(activeGame,"white")+" × "+player(activeGame,"black");const detail=document.createElement("div");detail.textContent=gameDate(activeGame)+" · "+(activeGame.time_class||"partida")+" · "+resultOf(activeGame);summary.append(strong,detail);$("note").textContent=parsed.warning;renderGames();renderMoves();go(0)}
+$("file").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const found=Array.isArray(data)?data:(data.partidas||data.games);if(!Array.isArray(found))throw Error("O arquivo não contém uma lista de partidas.");library=found.slice().sort((a,b)=>(b.end_time||0)-(a.end_time||0));selected=-1;activeGame=null;stopPlay();$("search").value="";renderGames();if(library.length)selectGame(0);else{$("summary").textContent="O arquivo não contém partidas.";positions=[{b:fromFen(START).b,from:-1,to:-1}];moves=[];renderMoves();go(0)}}catch(err){$("count").textContent="Não foi possível abrir o JSON: "+err.message}e.target.value=""});
+$("search").addEventListener("input",renderGames);function applyFilters(){renderGames();const box=$("games");if(!box.querySelector(".game.active"))box.querySelector(".game")?.click();}$("filterColor").addEventListener("change",applyFilters);$("filterResult").addEventListener("change",applyFilters);
+$("flip").onclick=()=>{flipped=!flipped;renderBoard()};
+$("first").onclick=()=>{stopPlay();go(0)};$("prev").onclick=()=>{stopPlay();go(cursor-1)};$("next").onclick=()=>{stopPlay();go(cursor+1)};$("last").onclick=()=>{stopPlay();go(positions.length-1)};
+$("seek").oninput=e=>{stopPlay();go(Number(e.target.value))};
+$("play").onclick=()=>{if(timer){stopPlay();return}if(positions.length<2)return;if(cursor>=positions.length-1)go(0);$("play").textContent="❚❚ Pausar";timer=setInterval(()=>go(cursor+1),900)};
+document.addEventListener("keydown",e=>{if(e.target.matches("input"))return;if(e.key==="ArrowLeft"){stopPlay();go(cursor-1)}if(e.key==="ArrowRight"){stopPlay();go(cursor+1)}});
+positions=[{b:fromFen(START).b,from:-1,to:-1}];go(0);
+</script><style>
+.coord.rank { display: none !important; }
+.mate-panel{padding:10px;border-bottom:1px solid #31423e;color:#ceddd7;font-size:12px;line-height:1.35}
+.mate-panel strong{display:block;color:#edf7f1;margin-bottom:5px}
+.mate-panel select{width:100%;background:#1b302c;color:#edf7f1;border:1px solid #49665a;border-radius:6px;padding:5px;font-size:12px}
+.mate-panel p{margin:6px 0 0}
+.mate-panel .hint{color:#a9bdb4;font-size:11px}
+.sq .heat-count{position:absolute;right:2px;bottom:2px;font:700 10px sans-serif;color:white;background:#742b18;border-radius:8px;min-width:14px;text-align:center;line-height:14px;z-index:2}
+</style>
+<script>
+(() => {
+  const panel = document.createElement("div");
+  panel.className = "mate-panel";
+  panel.innerHTML = '<strong>Mate no registro</strong><p class="mate-status"></p><select style="display:none"><option value="off">Desligado</option></select><p class="heat-status" style="display:none"></p>';
+  $("moves").previousElementSibling.before(panel);
+  const mode = panel.querySelector("select");
+  const heatStatus = panel.querySelector(".heat-status");
+  const mateStatus = panel.querySelector(".mate-status");
+  function mateVictim() {
+    if (!activeGame || !moves.length || !moves.at(-1).includes("#") || positions.length !== moves.length + 1) return null;
+    const b = positions.at(-1).b, w = inCheck(b,true), bl = inCheck(b,false);
+    return w !== bl ? w : null;
+  }
+  function kingEscapes(b, white) {
+    const k = b.indexOf(white ? "K" : "k");
+    if (k < 0) return null;
+    const [x,y] = xy(k); let count = 0;
+    for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) {
+      if ((!dx && !dy) || x+dx<0 || x+dx>7 || y+dy<0 || y+dy>7) continue;
+      const to = (y+dy)*8+x+dx, p = b[to];
+      if (p && (isWhite(p) === white || p.toUpperCase() === "K")) continue;
+      const next = b.slice(); next[to] = next[k]; next[k] = null;
+      if (!inCheck(next,white)) count++;
+    }
+    return count;
+  }
+  function updateHeat() {
+    const victim = mateVictim();
+    const remaining = moves.length-cursor;
+    mateStatus.textContent = victim === null ? (activeGame ? "Sem mate registrado no fim desta partida." : "Selecione uma partida.") : remaining === 0 ? "Xeque-mate registrado." : `Mate no registro: faltam ${remaining} ${remaining===1?"lance individual":"lances individuais"}. É a sequência jogada, não uma previsão.`;
+    const selected = mode.value;
+    const attackingWhite = selected === "auto" ? (victim === null ? null : !victim) : selected === "white" ? true : selected === "black" ? false : null;
+    const state = positions[cursor];
+    if (attackingWhite === null || !state) {
+      heatStatus.textContent = selected === "auto" ? "Automático disponível quando o registro termina em mate." : "Mapa desligado.";
+      return;
+    }
+    const b = state.b, targetWhite = !attackingWhite;
+    const king = b.indexOf(targetWhite ? "K" : "k");
+    const escapes = kingEscapes(b,targetWhite);
+    const color = targetWhite ? "branco" : "preto";
+    heatStatus.textContent = `Ataques das ${attackingWhite ? "brancas" : "pretas"}. Rei ${color}${inCheck(b,targetWhite) ? " em xeque" : ""}: ${escapes} destinos adjacentes possíveis. Aliados bloqueiam; não inclui roque nem outras defesas.`;
+    [...$("board").children].forEach((sq,n) => {
+      const to = flipped ? 63-n : n;
+      let count = 0;
+      b.forEach((p,from) => { if (p && isWhite(p) === attackingWhite && canReach(b,from,to,p,true,true)) count++; });
+      if (count) {
+        const alpha = Math.min(.58,.12 + count*.14);
+        sq.style.backgroundImage = `linear-gradient(rgba(230,60,25,${alpha}),rgba(230,60,25,${alpha}))`;
+        sq.style.position = "relative";
+        const badge = document.createElement("span"); badge.className = "heat-count"; badge.textContent = count; sq.append(badge);
+        sq.title = `${count} ${count===1?"peça controla":"peças controlam"} esta casa`;
+      }
+      if (to === king) sq.style.outline = "3px solid #ff765b", sq.style.outlineOffset = "-3px";
+    });
+  }
+  const originalRenderBoard = renderBoard;
+  renderBoard = function() { originalRenderBoard(); updateHeat(); };
+  mode.addEventListener("change",renderBoard);
+  mode.addEventListener("keydown",e => e.stopPropagation());
+  updateHeat();
+})();
+</script>
+
+<script src="atualizar.js"></script><script src="balanco.js"></script><script src="revisao-integracao.js"></script></body></html>

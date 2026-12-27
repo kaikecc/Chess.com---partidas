@@ -1,0 +1,50 @@
+:root { --ink:#f2f1ef; --muted:#aaa7a0; --mint:#81b64c; --line:#3e3c38; }
+body { background:#302e2b; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+header { background:#262522; border-color:#3b3936; }
+h1 span { color:#81b64c; }
+.sub { color:#a9a7a2; }
+.panel { background:#262522; border:0; border-radius:5px; }
+.side, .detail { box-shadow:0 2px 8px #0002; }
+h2 { color:#aaa7a2; letter-spacing:.05em; }
+.upload, button { background:#3c3a37; color:#eee; border:0; border-radius:5px; font-weight:600; }
+.upload:hover, button:hover { background:#4a4845; }
+header button.upload { background:#81b64c; color:#fff; box-shadow:0 3px 0 #5b8b32; }
+header button.upload:hover { background:#95c85c; }
+input[type=search], body .mate-panel select { background:#211f1d; border:1px solid #474540; border-radius:4px; color:#efeeec; }
+input[type=search]:focus, body .mate-panel select:focus { outline:2px solid #81b64c; outline-offset:0; }
+.game { border:0; border-bottom:1px solid #373531; border-radius:4px; background:transparent; }
+.game:hover { background:#353330; }
+.game.active { background:#3c3a37; border:0; box-shadow:inset 4px 0 #81b64c; }
+.stage-inner { width:min(100%,620px); }
+.player strong { color:#f2f1ef; }
+.player small, .badge { color:#a6a39e; }
+#board { border:0; border-radius:0; box-shadow:0 4px 12px #0005; }
+.sq.light { background-color:#ebecd0; }
+.sq.dark { background-color:#779556; }
+.sq.last.light { background-color:#f6f669; }
+.sq.last.dark { background-color:#bacb44; }
+.sq .piece-image { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; pointer-events:none; }
+.sq .piece-fallback { position:relative; z-index:1; }
+.sq .piece-fallback[hidden] { display:none; }
+.sq .coord { z-index:3; opacity:1; font-size:clamp(9px,1vw,14px); font-weight:700; }
+.sq.light .coord { color:#779556; }
+.sq.dark .coord { color:#ebecd0; }
+.sq .heat-count { z-index:4; }
+.controls button { background:#3c3a37; color:#e6e5e3; }
+.controls button:hover { background:#4a4845; }
+.controls .play { background:#81b64c; color:white; box-shadow:0 3px 0 #5b8b32; }
+.controls .play:hover { background:#95c85c; }
+.timeline input { accent-color:#81b64c; }
+.detail .pad { border-color:#3d3b37; }
+#moves button { color:#e2e0dc; border-radius:3px; }
+#moves button:hover { background:#403e3a; }
+#moves button.current { background:#5b5955; color:#fff; }
+.mate-panel { border-color:#3d3b37; }
+.mate-panel .hint { color:#a6a39e; }
+@media(max-width:680px) { .stage-inner { width:min(100%,620px); } }
+
+/* Referencia visual: tabuleiro e painel lado a lado, preservando os controles existentes. */ @media (min-width:901px){main{grid-template-columns:minmax(155px,190px) minmax(0,1.6fr) minmax(250px,1fr);gap:12px;padding:12px 18px;align-items:stretch}.side{height:auto;max-height:calc(100vh - 132px)}.stage{align-items:stretch}.stage-inner{width:100%;min-width:0}.detail{height:auto;min-height:0;max-height:calc(100vh - 132px);display:flex;flex-direction:column;overflow:hidden}.detail>.pad:has(#summary){order:0;flex:none}.detail>.pad:has(#moves){order:1;flex:1 1 180px;min-height:100px;overflow:auto}.detail>.mate-panel{order:2;flex:none}.detail>.review-panel{order:3;flex:0 1 auto;max-height:44%;overflow:auto}main .detail #moves{max-height:none;overflow:visible}} body{background:#302e2b;color:#e9e7e4}header{padding:12px 18px;background:#262421}.panel{background:#262421;border-radius:3px}.side,.detail{box-shadow:none}.pad{padding:12px}.player{min-height:32px;padding:5px 2px;font-size:13px}.player strong{font-size:13px}.player small{color:#a8a6a2}.review-row{gap:5px}.review-row .review-eval{width:20px;border-radius:2px}.review-row #board{border-radius:0;box-shadow:none}.review-chart{height:48px;margin:5px 0 3px;border-radius:2px}.sq.light{background:#ebecd0}.sq.dark{background:#779556}.detail .pad{border-color:#383633}.detail h2{margin:0 0 9px;color:#aaa8a4;font-size:11px;letter-spacing:.04em}.detail #moves{padding:0;gap:0;grid-template-columns:30px 1fr 1fr;font-size:13px}.detail #moves .num,.detail #moves button{padding:6px 8px;border-radius:0}.detail #moves button:nth-child(6n+2),.detail #moves button:nth-child(6n+3){background:#2c2a27}.detail .review-panel{padding:10px;border-top:1px solid #383633;border-bottom:0;background:#262421;color:#ddd}.detail .review-panel h2{color:#b8b6b2}.detail .review-panel button,.detail .review-panel select{border:0;border-radius:4px;background:#3a3835;color:#eee;padding:7px}.detail .review-panel #rv-start{display:block;width:100%;margin:2px 0 8px;background:linear-gradient(#86b94c,#649f38);box-shadow:0 3px 0 #4f812d;color:white;font-size:15px;font-weight:700}.detail .review-panel p{font-size:12px;color:#b8b6b2}.controls{gap:5px}.controls button{flex:1;min-width:0;background:#3a3835;border-radius:4px;color:#dedbd7}.controls .play{background:#3a3835;box-shadow:none;color:#dedbd7}.timeline{font-size:11px;color:#aaa8a4}
+@media (min-width:901px){main{grid-template-columns:minmax(155px,190px) minmax(0,min(590px,calc(100vh - 245px))) minmax(250px,265px);justify-content:center}main .detail{height:calc(100vh - 132px);overflow:hidden}main .detail>.pad:has(#summary){order:0}main .detail>.pad:not(:has(#summary)){order:1;flex:none}main .detail>#moves{order:2;flex:1 1 100px;min-height:80px;max-height:none;overflow:auto}main .detail>.mate-panel{order:3;flex:none}main .detail>.review-panel{order:4;flex:0 0 auto;max-height:40%;overflow:auto}main .detail>#note{order:5}.stage-inner{display:flex;flex-direction:column}.stage-inner>.player:first-child{order:0}.stage-inner>.review-row{order:1}.stage-inner>.player:not(:first-child){order:2}.stage-inner>.review-chart{order:3}.stage-inner>.controls{order:4}.stage-inner>.timeline{order:5}}
+@media(min-width:901px){.stage-inner>:not(.player):not(.review-row):not(.review-chart):not(.controls):not(.timeline){order:6}}
+@media(min-width:901px){main{--panel-width:clamp(250px,calc(64vh - 157px),378px);grid-template-columns:minmax(155px,190px) minmax(0,min(590px,calc(100vh - 245px))) var(--panel-width)}main .stage{position:relative}main .detail{padding-bottom:52px}main .stage-inner>.controls{position:absolute;left:calc(100% + 12px);top:calc(100vh - 184px);width:var(--panel-width);padding:0 10px;margin:0;z-index:2}}
+.detail .review-panel #rv-start{padding:10px 7px;font-size:16px}.detail .review-panel #rv-start::before{content:"✪";margin-right:8px}
