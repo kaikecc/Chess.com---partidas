@@ -41,3 +41,72 @@ Review.lastBoard={game:activeGame,cursor,flipped};Review.renderWithoutAnimation=
 Review.classify=i=>{const k=Review.baseClassify(i),m=Review.moves[i-1],a=Review.results[i-1],b=Review.results[i];if(!k)return null;if(m.san.endsWith('#')&&m.lan===a.pv[0])return {...k,name:'Melhor lance',icon:'★',color:'#8cb55a'};if(k.name==='Melhor lance'){k.icon='★';k.color='#8cb55a'}if(k.name==='Excelente'){k.icon='👍';k.color='#8cb55a'}if(k.name==='Muito bom'){k.icon='!';k.color='#749bbf'}if(k.name==='Bom'){k.icon='✓';k.color='#8cb55a'}if(k.name==='Erro'){k.icon='?';k.color='#f2a867'}if(k.name==='Erro grave'){k.icon='??';k.color='#e7513b'}const sign=m.color==='w'?1:-1,before=Review.prob(sign*a.cp),after=Review.prob(sign*b.cp),gap=a.second?100*(before-Review.prob(sign*a.second.cp)):0;if(before>.8&&after<.65&&m.lan!==a.pv[0])return {...k,name:'Oportunidade perdida',icon:'×',color:'#b16bbf'};if(m.piece!=='p'&&m.lan===a.pv[0]&&gap>8&&k.loss<1.5&&after>.45&&b.pv.length>=2){try{const prior=new window.ReviewChess(m.before),line=new window.ReviewChess(m.after),reply=line.move(b.pv[0]);if(reply&&reply.captured&&reply.to===m.to){for(const u of b.pv.slice(1,4))line.move(u);const values={p:1,n:3,b:3,r:5,q:9,k:0},material=g=>g.board().flat().reduce((s,p)=>s+(p?(p.color===m.color?1:-1)*values[p.type]:0),0);if(material(line)<=material(prior)-2)return {...k,name:'Brilhante',icon:'!!',color:'#1baca6'}}}catch(e){}}return k};
 // Explanation compares the played move with the engine's line from its starting position.
 Review.explanation=document.createElement('p');Review.el('current').after(Review.explanation);Review.refreshWithoutContext=Review.refresh;Review.refresh=()=>{Review.refreshWithoutContext();const m=Review.moves[cursor-1],a=Review.results[cursor-1],k=Review.classify(cursor);if(!m||!a||!k){Review.explanation.textContent='';return}const best=Review.pvSAN(m.before,a.pv.slice(0,1)),same=m.lan===a.pv[0];let why=same?'O lance segue a primeira linha do motor.':'Antes de '+m.san+', o motor preferia '+(best||'outra jogada')+'.';why+=' Perda estimada: '+k.loss.toFixed(1)+' pp.';if(k.name==='Brilhante')why+=' A linha prevê captura da peça e concessão de material.';else if(k.name==='Excelente')why+=' A alternativa seguinte foi avaliada bem abaixo.';else if(k.name==='Oportunidade perdida')why+=' Uma vantagem estimada forte diminuiu.';Review.explanation.textContent=why};
+
+// Persist detected brilliant moves so Estatisticas Avancadas can display and jump to them.
+Review.brilliantKey = 'chess_brilliant_moves_v1';
+Review.loadBrilliants = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(Review.brilliantKey) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) { return []; }
+};
+Review.saveBrilliants = list => {
+  try { localStorage.setItem(Review.brilliantKey, JSON.stringify(list)); } catch (e) { }
+};
+Review.brilliantCategory = m => {
+  if (m.promotion && ['r', 'b', 'n'].includes(m.promotion)) return 'underpromotion';
+  if (m.piece === 'q') return 'queen';
+  if (m.piece === 'r') return 'rook';
+  if (m.piece === 'b') return 'bishop';
+  if (m.piece === 'n') return 'knight';
+  return 'other';
+};
+Review.recordBrilliants = () => {
+  if (!Review.game || !Review.moves.length || !Review.results.length) return;
+  const g = Review.game;
+  const gameId = g.uuid || g.url || (String(g.end_time || '') + ':' + (g.white?.username || '') + 'x' + (g.black?.username || ''));
+  const list = Review.loadBrilliants();
+  const byId = new Map(list.map(x => [x.id, x]));
+  let changed = false;
+  for (let i = 1; i <= Review.moves.length; i++) {
+    const m = Review.moves[i - 1], k = Review.classify(i);
+    if (!m || !k || k.name !== 'Brilhante') continue;
+    const id = gameId + '|' + i;
+    const entry = {
+      id,
+      gameId,
+      uuid: g.uuid || '',
+      url: g.url || '',
+      endTime: Number(g.end_time) || 0,
+      timeClass: g.time_class || 'other',
+      white: g.white?.username || 'Brancas',
+      black: g.black?.username || 'Pretas',
+      whiteRating: Number(g.white?.rating) || null,
+      blackRating: Number(g.black?.rating) || null,
+      color: m.color,
+      ply: i,
+      moveNumber: Math.floor((i - 1) / 2) + 1,
+      san: m.san,
+      piece: m.piece,
+      promotion: m.promotion || '',
+      category: Review.brilliantCategory(m),
+      from: m.from,
+      to: m.to,
+      before: m.before,
+      after: m.after
+    };
+    if (!byId.has(id) || JSON.stringify(byId.get(id)) !== JSON.stringify(entry)) {
+      byId.set(id, entry);
+      changed = true;
+    }
+  }
+  if (changed) {
+    Review.saveBrilliants([...byId.values()].sort((a, b) => (b.endTime || 0) - (a.endTime || 0)));
+    if (typeof window.refreshBrilliantStats === 'function') window.refreshBrilliantStats();
+  }
+};
+Review.refreshBeforeBrilliants = Review.refresh;
+Review.refresh = () => {
+  Review.refreshBeforeBrilliants();
+  Review.recordBrilliants();
+};

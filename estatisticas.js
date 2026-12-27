@@ -75,6 +75,42 @@
     .adv-split .adv-box{margin-top:0}
     .adv-empty{padding:26px 14px;text-align:center;color:#a6a39e;font-size:13px}
     @media(max-width:760px){.adv-split{grid-template-columns:1fr}}
+    .adv-br-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+    .adv-br-title{display:flex;align-items:center;gap:10px;margin:0;font-size:18px;font-weight:800;color:#fff}
+    .adv-br-badge-lg{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1baca6;color:#fff;font-weight:900;font-size:15px;letter-spacing:-.04em}
+    .adv-br-count{font-size:22px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+    .adv-br-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+    .adv-br-cat{border:1px solid #3d3b37;background:#302e2b;color:#c9c7c3;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .adv-br-cat:hover{background:#3a3835;color:#fff}
+    .adv-br-cat.active{background:#1baca6;border-color:#1baca6;color:#fff}
+    .adv-br-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .adv-br-card{display:flex;flex-direction:column;gap:5px;text-align:left;padding:8px;border-radius:8px;background:#302e2b;border:1px solid #3d3b37;color:#f2f1ef;cursor:pointer;font:inherit;transition:transform .12s,border-color .12s}
+    .adv-br-card:hover{border-color:#1baca6;transform:translateY(-1px)}
+    .adv-br-player{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;line-height:1.2}
+    .adv-br-player strong{font-weight:700;color:#f2f1ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .adv-br-player span{color:#a6a39e;font-variant-numeric:tabular-nums;flex:none}
+    .adv-br-board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;background:#779556}
+    .adv-br-sq{position:relative;aspect-ratio:1;display:grid;place-items:center}
+    .adv-br-sq.light{background:#ebecd0}
+    .adv-br-sq.dark{background:#779556}
+    .adv-br-sq.hl::after{content:"";position:absolute;inset:0;background:rgba(27,172,166,.46);z-index:0}
+    .adv-br-sq img{position:relative;z-index:1;width:94%;height:94%;object-fit:contain;pointer-events:none}
+    .adv-br-sq .fb{position:relative;z-index:1;font-size:clamp(14px,2vw,24px);line-height:1}
+    .adv-br-sq .fb.w{color:#fff;text-shadow:0 1px 2px #111}
+    .adv-br-sq .fb.b{color:#1c1b19}
+    .adv-br-sq .coord{position:absolute;font-size:8px;font-weight:700;z-index:2;line-height:1;opacity:.85}
+    .adv-br-sq.light .coord{color:#779556}
+    .adv-br-sq.dark .coord{color:#ebecd0}
+    .adv-br-sq .coord.r{top:2px;left:2px}
+    .adv-br-sq .coord.f{bottom:1px;right:2px}
+    .adv-br-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+    .adv-br-pill{position:absolute;top:2px;right:2px;z-index:4;width:38%;max-width:22px;min-width:15px;aspect-ratio:1;border-radius:50%;background:#1baca6;color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.45);letter-spacing:-.05em}
+    .adv-br-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:#bab8b4;margin-top:2px}
+    .adv-br-foot em{font-style:normal;color:#52d1cc;font-weight:700}
+    .adv-br-empty{padding:28px 18px;text-align:center;color:#bab8b4;background:#302e2b;border-radius:8px;font-size:13px;line-height:1.5}
+    .adv-br-empty button{margin-top:12px;border:0;border-radius:6px;background:#81b64c;color:#fff;font-weight:700;padding:8px 14px;cursor:pointer}
+    @media(max-width:1050px){.adv-br-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:620px){.adv-br-grid{grid-template-columns:1fr}}
     @media(max-width:760px){
       .adv-body{grid-template-columns:1fr}
       .adv-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #34322f}
@@ -135,6 +171,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
           Lances
         </button>
+        <button type="button" data-tab="brilliants">
+          <span style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#1baca6;color:#fff;font-size:9px;font-weight:900;letter-spacing:-.05em;flex:none" aria-hidden="true">!!</span>
+          Jogadas Brilhantes
+        </button>
       </nav>
       <div class="adv-main" id="adv-main"></div>
     </div>
@@ -149,6 +189,7 @@
   const periodSelect = section.querySelector('#adv-period');
   let activeTab = 'overview';
   let activeColor = 'all';
+  let activeBrilliantCat = 'all';
 
   section.querySelectorAll('.adv-nav button').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -870,7 +911,251 @@
     });
   }
 
+  function loadStoredBrilliants() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('chess_brilliant_moves_v1') || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+
+  function findLibraryIndexForBrilliant(entry) {
+    if (!Array.isArray(library) || !library.length) return -1;
+    if (entry.uuid) {
+      const idx = library.findIndex(g => g.uuid && g.uuid === entry.uuid);
+      if (idx >= 0) return idx;
+    }
+    if (entry.url) {
+      const idx = library.findIndex(g => g.url && g.url === entry.url);
+      if (idx >= 0) return idx;
+    }
+    if (entry.endTime) {
+      const idx = library.findIndex(g =>
+        Number(g.end_time) === Number(entry.endTime) &&
+        (g.white?.username || '') === entry.white &&
+        (g.black?.username || '') === entry.black
+      );
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  }
+
+  function parseFenBoard(fen) {
+    const rows = (fen || '').split(' ')[0].split('/');
+    const b = [];
+    for (const r of rows) {
+      for (const ch of r) {
+        if (/[1-8]/.test(ch)) {
+          for (let n = 0; n < Number(ch); n++) b.push(null);
+        } else {
+          b.push(ch);
+        }
+      }
+    }
+    return b.length === 64 ? b : [];
+  }
+
+  function sqIndex(sq) {
+    if (!sq || sq.length < 2) return -1;
+    const f = sq.charCodeAt(0) - 97;
+    const r = 8 - Number(sq[1]);
+    return (f >= 0 && f < 8 && r >= 0 && r < 8) ? r * 8 + f : -1;
+  }
+
+  function buildMiniBoardEl(entry) {
+    const flip = entry.color === 'b';
+    const board = parseFenBoard(entry.after);
+    const fromIdx = sqIndex(entry.from);
+    const toIdx = sqIndex(entry.to);
+    const uni = { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'adv-br-board';
+    for (let n = 0; n < 64; n++) {
+      const i = flip ? 63 - n : n;
+      const x = i % 8, y = Math.floor(i / 8);
+      const cell = document.createElement('div');
+      cell.className = 'adv-br-sq ' + ((x + y) % 2 ? 'dark' : 'light');
+      if (i === fromIdx || i === toIdx) cell.classList.add('hl');
+      const p = board[i];
+      if (p) {
+        const isW = p === p.toUpperCase();
+        const img = document.createElement('img');
+        img.src = 'pecas-neo/' + (isW ? 'w' : 'b') + p.toLowerCase() + '.png';
+        img.alt = p;
+        img.onerror = () => {
+          img.remove();
+          const fb = document.createElement('span');
+          fb.className = 'fb ' + (isW ? 'w' : 'b');
+          fb.textContent = uni[p] || p;
+          cell.append(fb);
+        };
+        cell.append(img);
+      }
+      if (n % 8 === 0) {
+        const rEl = document.createElement('span');
+        rEl.className = 'coord r';
+        rEl.textContent = String(8 - y);
+        cell.append(rEl);
+      }
+      if (n >= 56) {
+        const fEl = document.createElement('span');
+        fEl.className = 'coord f';
+        fEl.textContent = String.fromCharCode(97 + x);
+        cell.append(fEl);
+      }
+      if (i === toIdx) {
+        const badge = document.createElement('span');
+        badge.className = 'adv-br-pill';
+        badge.textContent = '!!';
+        cell.append(badge);
+      }
+      wrap.append(cell);
+    }
+
+    if (fromIdx >= 0 && toIdx >= 0) {
+      const fn = flip ? 63 - fromIdx : fromIdx;
+      const tn = flip ? 63 - toIdx : toIdx;
+      const x1 = (fn % 8) + 0.5, y1 = Math.floor(fn / 8) + 0.5;
+      const x2 = (tn % 8) + 0.5, y2 = Math.floor(tn / 8) + 0.5;
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const ex = x2 - (dx / len) * 0.25, ey = y2 - (dy / len) * 0.25;
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 8 8');
+      svg.classList.add('adv-br-arrow');
+      const mid = 'brh-' + Math.random().toString(36).slice(2, 8);
+      svg.innerHTML = `<defs><marker id="${mid}" markerWidth="3.2" markerHeight="3.2" refX="2" refY="1.6" orient="auto"><path d="M0 0 L3.2 1.6 L0 3.2 Z" fill="rgba(167,208,65,.92)"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="rgba(167,208,65,.9)" stroke-width=".2" stroke-linecap="round" marker-end="url(#${mid})"/>`;
+      wrap.append(svg);
+    }
+    return wrap;
+  }
+
+  function renderBrilliants() {
+    const user = getUser();
+    const tc = tcSelect.value;
+    const period = periodSelect.value;
+    const cutoff = period === 'all' ? 0 : Math.floor(Date.now() / 1000) - Number(period) * 86400;
+
+    const mine = loadStoredBrilliants().filter(e => {
+      const playerName = e.color === 'w' ? (e.white || '') : (e.black || '');
+      if (playerName.toLowerCase() !== user) return false;
+      if (tc !== 'all' && e.timeClass !== tc) return false;
+      if (cutoff && e.endTime && e.endTime < cutoff) return false;
+      return true;
+    });
+
+    const cats = [
+      { id: 'all', label: 'Todos os tipos' },
+      { id: 'queen', label: 'Sacrifício de Dama' },
+      { id: 'rook', label: 'Sacrifício de Torre' },
+      { id: 'bishop', label: 'Sacrifício de Bispo' },
+      { id: 'knight', label: 'Sacrifício de Cavalo' },
+      { id: 'underpromotion', label: 'Subpromoção' }
+    ];
+
+    const filtered = activeBrilliantCat === 'all' ? mine : mine.filter(e => e.category === activeBrilliantCat);
+
+    const headHtml = `
+      <div class="adv-br-head">
+        <h3 class="adv-br-title"><span class="adv-br-badge-lg">!!</span>Jogadas Brilhantes</h3>
+        <span class="adv-br-count">${filtered.length}</span>
+      </div>
+      <div class="adv-br-cats">
+        ${cats.map(c => {
+          const n = c.id === 'all' ? mine.length : mine.filter(e => e.category === c.id).length;
+          return `<button type="button" class="adv-br-cat ${activeBrilliantCat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label} <span style="opacity:.75">(${n})</span></button>`;
+        }).join('')}
+      </div>
+    `;
+
+    main.innerHTML = headHtml;
+    main.querySelectorAll('.adv-br-cat').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeBrilliantCat = btn.dataset.cat;
+        renderBrilliants();
+      });
+    });
+
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'adv-br-empty';
+      empty.innerHTML = mine.length
+        ? 'Nenhuma jogada brilhante nesta categoria para o ritmo e período selecionados.'
+        : 'Nenhuma jogada brilhante registrada ainda.<br>Os arquivos JSON do Chess.com não trazem a marcação <strong>!!</strong>; conforme você clicar em <strong>Revisar partida</strong> (Stockfish local), todos os lances brilhantes serão salvos automaticamente aqui com miniatura do tabuleiro.';
+      if (!mine.length) {
+        const goRv = document.createElement('button');
+        goRv.type = 'button';
+        goRv.textContent = 'Ir para Revisar partida';
+        goRv.onclick = () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          document.getElementById('rv-start')?.focus();
+        };
+        empty.append(document.createElement('br'), goRv);
+      }
+      main.append(empty);
+      return;
+    }
+
+    const tcMap = { rapid: 'Rápida', blitz: 'Blitz', bullet: 'Bullet', daily: 'Diária' };
+    const grid = document.createElement('div');
+    grid.className = 'adv-br-grid';
+
+    filtered.forEach(entry => {
+      const isW = entry.color === 'w';
+      const oppName = isW ? entry.black : entry.white;
+      const oppRat = isW ? entry.blackRating : entry.whiteRating;
+      const myName = isW ? entry.white : entry.black;
+      const myRat = isW ? entry.whiteRating : entry.blackRating;
+      const dateStr = entry.endTime ? new Date(entry.endTime * 1000).toLocaleDateString('pt-BR') : '';
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'adv-br-card';
+      card.title = 'Abrir partida exatamente no lance ' + entry.moveNumber + ' (' + entry.san + ')';
+
+      const top = document.createElement('div');
+      top.className = 'adv-br-player';
+      top.innerHTML = `<strong>${oppName}</strong><span>${oppRat || ''}</span>`;
+
+      const boardEl = buildMiniBoardEl(entry);
+
+      const bot = document.createElement('div');
+      bot.className = 'adv-br-player';
+      bot.innerHTML = `<strong>${myName}</strong><span>${myRat || ''}</span>`;
+
+      const foot = document.createElement('div');
+      foot.className = 'adv-br-foot';
+      foot.innerHTML = `<em>Lance ${entry.moveNumber} · ${entry.san}!!</em><span>${tcMap[entry.timeClass] || entry.timeClass}${dateStr ? ' · ' + dateStr : ''}</span>`;
+
+      card.append(top, boardEl, bot, foot);
+      card.addEventListener('click', () => {
+        const idx = findLibraryIndexForBrilliant(entry);
+        if (idx < 0 || typeof window.selectGame !== 'function') {
+          alert('Partida não encontrada na biblioteca aberta atualmente.');
+          return;
+        }
+        window.selectGame(idx);
+        if (typeof flipped !== 'undefined') flipped = (entry.color === 'b');
+        if (typeof window.go === 'function') window.go(entry.ply);
+        else if (typeof go === 'function') go(entry.ply);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      grid.append(card);
+    });
+
+    main.append(grid);
+  }
+
+  window.refreshBrilliantStats = () => {
+    if (activeTab === 'brilliants') renderBrilliants();
+  };
+
   function render() {
+    if (activeTab === 'brilliants') {
+      renderBrilliants();
+      return;
+    }
     const rows = filteredGames();
     if (!rows.length) {
       main.innerHTML = '<div class="adv-empty">Carregue ou baixe partidas para visualizar suas Estatísticas Avançadas.</div>';
