@@ -52,10 +52,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Barra de status e navegação escuras combinando com o tema Material Design 3
+        // Barra de status e navegação escuras combinando com o design system (#211F1D)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.parseColor("#181B17")
-        window.navigationBarColor = Color.parseColor("#181B17")
+        window.statusBarColor = Color.parseColor("#211F1D")
+        window.navigationBarColor = Color.parseColor("#211F1D")
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
-        webView.setBackgroundColor(Color.parseColor("#121411"))
+        webView.setBackgroundColor(Color.parseColor("#211F1D"))
 
         webView.settings.apply {
             javaScriptEnabled = true

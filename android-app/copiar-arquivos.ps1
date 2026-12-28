@@ -14,6 +14,7 @@ $files = @(
   'visual.css',
   'atualizar.js',
   'balanco.js',
+  'game-review-engine.js',
   'revisao-integracao.js',
   'three.min.js',
   'pecas-3d.js',
@@ -22,6 +23,8 @@ $files = @(
   'estatisticas.js',
   'revisao-background.js',
   'tabs.js',
+  'redesign.js',
+  'gestao-tempo.js',
   'revisao-dados.js'
 )
 

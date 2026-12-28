@@ -49,7 +49,7 @@
   bottomNav.setAttribute('role', 'tablist');
   bottomNav.setAttribute('aria-label', 'Seções do aplicativo');
   bottomNav.append(
-    createButton('partida', 'Partida', 'm3-nav-item', true),
+    createButton('partida', 'Partidas', 'm3-nav-item', true),
     createButton('lances', 'Lances', 'm3-nav-item', true),
     createButton('biblioteca', 'Biblioteca', 'm3-nav-item', true),
     createButton('estatisticas', 'Estatísticas', 'm3-nav-item', true)

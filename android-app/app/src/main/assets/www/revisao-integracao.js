@@ -110,3 +110,51 @@ Review.refresh = () => {
   Review.refreshBeforeBrilliants();
   Review.recordBrilliants();
 };
+
+// Integra o registro central das 11 classificações e ícones SVG (GameReviewEngine)
+if (window.GameReviewEngine) {
+  Review.badgeSvg = (nameOrId) => window.GameReviewEngine.iconSvg(nameOrId);
+  Review.openingInfo = () => window.GameReviewEngine.detectOpening(Review.moves.map(m => m.san));
+  Review.prevClassifyV1 = Review.classify;
+  Review.classify = (i) => {
+    const m = Review.moves[i - 1], a = Review.results[i - 1], b = Review.results[i];
+    if (!m || !a || !b) return null;
+    const op = Review.openingInfo();
+    const isBook = i <= op.bookPlies;
+    let onlyLegalMove = false;
+    let isSacrifice = false;
+    try {
+      const prior = new window.ReviewChess(m.before);
+      onlyLegalMove = prior.moves().length === 1;
+      if (m.piece !== 'p' && b.pv && b.pv.length >= 2) {
+        const line = new window.ReviewChess(m.after);
+        const reply = line.move(b.pv[0]);
+        if (reply && reply.captured && reply.to === m.to) {
+          for (const u of b.pv.slice(1, 4)) line.move(u);
+          const vals = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+          const mat = g => g.board().flat().reduce((s, p) => s + (p ? (p.color === m.color ? 1 : -1) * vals[p.type] : 0), 0);
+          isSacrifice = mat(line) <= mat(prior) - 2;
+        }
+      }
+    } catch (_) {}
+    const cls = window.GameReviewEngine.classifyPly({
+      move: m,
+      evalBefore: a,
+      evalAfter: b,
+      plyIndex: i,
+      isBook,
+      onlyLegalMove,
+      isSacrifice
+    });
+    return cls || Review.prevClassifyV1(i);
+  };
+  const prevRefreshV2 = Review.refresh;
+  Review.refresh = () => {
+    prevRefreshV2();
+    const m = Review.moves[cursor - 1], a = Review.results[cursor - 1], cls = Review.classify(cursor);
+    if (m && a && cls && Review.explanation) {
+      const bestSan = Review.pvSAN(m.before, (a.pv || []).slice(0, 1));
+      Review.explanation.textContent = window.GameReviewEngine.explainEntry({ move: m, cls }, bestSan);
+    }
+  };
+}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="chess_bg">#181B17</color>
+    <color name="chess_bg">#211F1D</color>
     <color name="chess_green">#81B64C</color>
-    <color name="chess_surface">#121411</color>
+    <color name="chess_surface">#211F1D</color>
 </resources>
