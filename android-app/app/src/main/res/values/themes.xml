@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MinhasPartidas" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/chess_surface</item>
+        <item name="android:statusBarColor">@color/chess_bg</item>
+        <item name="android:navigationBarColor">@color/chess_bg</item>
+        <item name="colorAccent">@color/chess_green</item>
+    </style>
+</resources>

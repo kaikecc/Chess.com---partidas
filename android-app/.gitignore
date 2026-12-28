@@ -1,0 +1,19 @@
+# Gradle / Kotlin / Android build artifacts
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local machine SDK path
+local.properties
+
+# Android Studio user files
+*.iml
+.idea/
+
+# Generated APKs (build locally with gerar-apk.ps1)
+*.apk
+*.aab
