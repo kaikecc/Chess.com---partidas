@@ -1046,8 +1046,8 @@ body .m3-top-tabs, body .m3-bottom-nav { background: var(--rd-bg); border-color:
   padding: 5px 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
-.rd-cls-table .num-col { width: 64px; text-align: center; }
-.rd-cls-table .mid-col { text-align: left; color: var(--rd-ink); font-weight: 600; display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.rd-cls-table .num-col { width: 64px; text-align: center; vertical-align: middle; }
+.rd-cls-table .mid-col { text-align: left; color: var(--rd-ink); font-weight: 600; vertical-align: middle; padding-left: 8px; }
 .rd-tbl-icon {
   width: 22px;
   height: 22px;
@@ -1295,17 +1295,18 @@ body .detail .review-panel { display: none; }
 .rd-cls-mid-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px;
   width: 100%;
   min-height: 36px;
-  padding: 2px 6px;
+  padding: 2px 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--rd-ink);
   font-size: 13px;
   font-weight: 600;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -1558,22 +1559,29 @@ body .review-row .review-eval.score-light-bg .review-score {
   border: 1px solid #26C6BF !important;
   opacity: 1 !important;
 }
-#rd-main-rv-btn:disabled {
-  opacity: 0.72 !important;
+#rd-main-rv-btn.is-analyzed {
+  background: #81B64C !important;
+  color: #162409 !important;
+  border: 1px solid #95C85C !important;
+}
+#rd-main-rv-btn.is-analyzed:hover:not(:disabled) {
+  background: #95C85C !important;
 }
 #rd-main-rv-btn:hover:not(:disabled) {
   background: #22C7C0 !important;
 }
+#rd-main-rv-btn:disabled,
 #rd-main-rv-btn.is-opening,
 #rd-main-rv-btn.is-running {
-  background: #253332 !important;
-  color: #EFEEEC !important;
-  border: 1px solid #1BACA6 !important;
+  background: #4A4844 !important;
+  color: #D4D2CE !important;
+  border: 1px solid #63605B !important;
   opacity: 1 !important;
+  cursor: wait !important;
 }
 #rd-main-rv-btn.is-opening .rd-cta-spinner,
 #rd-main-rv-btn.is-running .rd-cta-spinner {
-  border-top-color: #1BACA6;
+  border-top-color: #D4D2CE;
 }
 .rd-cta-primary.is-error {
   background: #5C2822;

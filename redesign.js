@@ -569,7 +569,7 @@
       }
     }
 
-    mainRvBtn.classList.remove('is-running', 'is-opening', 'is-error');
+    mainRvBtn.classList.remove('is-running', 'is-opening', 'is-error', 'is-analyzed');
     mainRvProg.classList.remove('is-indeterminate');
 
     if (!activeGame) {
@@ -636,6 +636,7 @@
 
     mainRvBtn.disabled = false;
     mainRvBtn.removeAttribute('aria-busy');
+    mainRvBtn.classList.toggle('is-analyzed', analyzed);
     mainRvSpinner.hidden = true;
     mainRvProg.hidden = true;
     mainRvMeta.hidden = true;
@@ -646,8 +647,9 @@
     if (!activeGame || rvCta.state === 'opening' || rvCta.state === 'analyzing' || isReviewRunning()) return;
     if (typeof Review === 'undefined') return;
 
-    // Feedback síncrono imediato antes de qualquer await para evitar duplo clique
+    // Feedback síncrono imediato (cinza + bloqueio) antes de qualquer await para evitar duplo clique
     mainRvBtn.disabled = true;
+    mainRvBtn.classList.add('is-opening');
     mainRvBtn.setAttribute('aria-busy', 'true');
     const targetGame = activeGame;
     const targetKey = gameKey(targetGame);

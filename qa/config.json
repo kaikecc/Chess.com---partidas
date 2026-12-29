@@ -1,0 +1,79 @@
+{
+  "project": {
+    "name": "Minhas Partidas",
+    "root": "C:\\Users\\kaike\\Desktop\\Chess.com---partidas",
+    "androidDir": "android-app",
+    "packageName": "com.kaikecc.chesspartidas",
+    "mainActivity": "com.kaikecc.chesspartidas.MainActivity",
+    "referenceUser": "kaikecc",
+    "defaultVariant": "debug",
+    "defaultApk": "android-app/MinhasPartidas.apk"
+  },
+  "toolchain": {
+    "androidSdk": "C:\\Users\\kaike\\AppData\\Local\\Android\\Sdk",
+    "buildToolsRoot": "C:\\Users\\kaike\\AppData\\Local\\chess-build-tools",
+    "jdk17": "C:\\Users\\kaike\\AppData\\Local\\chess-build-tools\\jdk17\\jdk-17.0.21.1+2",
+    "gradle": "C:\\Users\\kaike\\AppData\\Local\\chess-build-tools\\gradle\\gradle-8.10.2",
+    "androidStudioExe": "C:\\Program Files\\Android\\Android Studio\\bin\\studio64.exe"
+  },
+  "emulator": {
+    "preferredAvd": "MinhasPartidas_API35",
+    "systemImage": "system-images;android-35;google_apis_playstore;x86_64",
+    "deviceProfile": "pixel_7",
+    "width": 1080,
+    "height": 2400,
+    "density": 420,
+    "cores": 4,
+    "ramMb": 4096,
+    "gpu": "auto",
+    "bootTimeoutSec": 180
+  },
+  "referenceDevice": {
+    "model": "motorola edge 40",
+    "androidVersion": "15",
+    "apiLevel": 35,
+    "ramGb": 8,
+    "cores": 8,
+    "arch": "ARM64",
+    "resolution": "1080x2400",
+    "baselineDiagnostic": {
+      "timestamp": "2026-12-28T16:07:46.507Z",
+      "hasSAB": false,
+      "crossOriginIsolated": false,
+      "canUseMultiThread": false,
+      "hasNativeARM64": false,
+      "engineId": "sf17.1-lite-st",
+      "fallbackReason": "sf19-lite-st ausente em engines/stockfish-19.0.2/",
+      "totalPlies": 55,
+      "poolSize": 4,
+      "profile": "rapido",
+      "initMs": 1788,
+      "stage1Ms": 295,
+      "stage2Ms": 3468,
+      "processMs": 3728,
+      "renderMs": 2079,
+      "persistMs": 108,
+      "totalMs": 5915,
+      "lastNps": 451544,
+      "maxDepthReached": 12
+    }
+  },
+  "matrix": {
+    "responsiveWidthsDp": [320, 360, 393, 412, 480],
+    "fontScales": [1.0, 1.15, 1.3],
+    "defaultRuns": 1,
+    "defaultTimeoutSec": 120
+  },
+  "reportTheme": {
+    "background": "#1E1E1B",
+    "header": "#192738",
+    "card": "#242928",
+    "title": "#BCCBDE",
+    "text": "#FFFFFF",
+    "secondary": "#C9D1D9",
+    "success": "#21B092",
+    "error": "#FF4057",
+    "warning": "#F5B942",
+    "border": "#2A3E5D"
+  }
+}

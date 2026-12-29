@@ -1,0 +1,7 @@
+# Artefatos temporários da pipeline QA (scripts, testes e fixtures continuam versionáveis)
+qa/reports/
+qa/logs/
+qa/artifacts/
+qa/recordings/
+qa/screenshots/
+qa/environment/environment.json
