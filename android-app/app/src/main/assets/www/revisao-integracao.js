@@ -158,3 +158,208 @@ if (window.GameReviewEngine) {
     }
   };
 }
+
+// Integração modular com StockfishManager (ResourceManager, pool paralelo, revisão progressiva e IndexedDB)
+if (window.StockfishManager) {
+  Review.makeWorkerLegacy = Review.makeWorker;
+  Review.activeEngine = null;
+  Review.abortHandlers = new Set();
+
+  Review.cancel = () => {
+    Review.token++;
+    window.__reviewInProgress = false;
+    window.__reviewRefining = false;
+    for (const fn of Review.abortHandlers) { try { fn(); } catch (_) {} }
+    Review.abortHandlers.clear();
+    window.StockfishManager.stopAllWorkers();
+    window.StockfishManager.ResourceManager.release('review');
+    if (Review.reject) { Review.reject(Error('Análise interrompida')); Review.reject = null; }
+    window.dispatchEvent(new CustomEvent('review-state', { detail: { running: false } }));
+  };
+
+  Review.disposeWorker = () => {
+    Review.cancel();
+    window.StockfishManager.disposePool();
+    Review.worker = null;
+    if (Review.url) { URL.revokeObjectURL(Review.url); Review.url = null; }
+  };
+
+  const prevRecordBrilliants = Review.recordBrilliants;
+  Review.recordBrilliants = () => {
+    if (window.__reviewInProgress || window.__reviewRefining) return;
+    prevRecordBrilliants();
+  };
+
+  Review.updateProgressOnly = (val, max, text) => {
+    const p = Review.el('progress');
+    if (p) { if (max) p.max = max; p.value = val; }
+    if (text) Review.status(text);
+  };
+
+  Review.isCriticalPair = (m, a, b) => {
+    if (!m || !a || !b) return false;
+    if (a.mate !== null || b.mate !== null) return true;
+    const sign = m.color === 'w' ? 1 : -1;
+    const lossPp = Math.max(0, 100 * (Review.prob(sign * a.cp) - Review.prob(sign * b.cp)));
+    const deltaCp = Math.abs((b.cp || 0) - (a.cp || 0));
+    return lossPp >= 6.0 || deltaCp >= 150 || (m.lan !== (a.pv && a.pv[0]) && lossPp >= 4.0);
+  };
+
+  Review.evalPosition = async (w, turn, isGameOver, isCheckmate, positionCmd, fenKey, opts, spec, metrics, stage) => {
+    if (isGameOver) {
+      const cp = isCheckmate ? (turn === 'w' ? -10000 : 10000) : 0;
+      return { cp, mate: isCheckmate ? 0 : null, label: isCheckmate ? (cp > 0 ? '+M0' : '-M0') : '0.0', pv: [], second: null, engineId: spec.id, stage, provisional: false };
+    }
+    const key = window.StockfishManager.cacheKey(spec.id, opts.depth, fenKey, opts.multiPv, spec.nnue);
+    const legacyKey = spec.id === 'sf17.1-lite-st' ? ('review17.1:' + opts.depth + ':' + positionCmd) : null;
+    const cached = window.StockfishManager.getCached(key, legacyKey);
+    if (cached) {
+      if (metrics) metrics.cacheHits++;
+      return { ...cached, engineId: cached.engineId || spec.id, stage: cached.stage || stage, provisional: stage === 1 && !cached.stage };
+    }
+    if (metrics) metrics.cacheMisses++;
+    let abortFn = null;
+    const res = await window.StockfishManager.runUciSearch(w, positionCmd, {
+      depth: opts.depth,
+      movetimeMs: opts.movetimeMs,
+      turn,
+      multiPv: opts.multiPv,
+      onAbort: (fn) => { if (abortFn) Review.abortHandlers.delete(abortFn); abortFn = fn; if (fn) Review.abortHandlers.add(fn); }
+    });
+    if (metrics) window.StockfishManager.recordSearch(metrics, res, stage);
+    const entry = { cp: res.cp, mate: res.mate, pv: res.pv, second: res.second || null, third: res.third || null, engineId: spec.id, nnue: spec.nnue || 'lite', depth: res.depth || opts.depth, multiPv: opts.multiPv, stage, provisional: stage === 1 };
+    window.StockfishManager.putCached(key, entry);
+    return entry;
+  };
+
+  Review.start = async (profileOverride) => {
+    if (!activeGame || !activeGame.pgn) { Review.status('Selecione uma partida com PGN'); return; }
+    if (activeGame.rules && activeGame.rules !== 'chess') { Review.status('Variante não suportada'); return; }
+    Review.cancel();
+    const token = Review.token, selected = activeGame;
+    const tTotal0 = performance.now();
+
+    const spec = await window.StockfishManager.selectEngine('review');
+    if (token !== Review.token) return;
+    if (spec.id === 'none') { Review.status('Engine de revisão desligada nas configurações.'); return; }
+
+    const lease = window.StockfishManager.ResourceManager.acquire('review');
+    if (!lease.ok) { Review.status('Motor ocupado: ' + lease.reason); return; }
+
+    window.__reviewInProgress = true;
+    window.__reviewRefining = false;
+    window.dispatchEvent(new CustomEvent('review-state', { detail: { running: true } }));
+    Review.game = selected; Review.results = []; Review.moves = []; Review.preview = false;
+    Review.activeEngine = spec;
+    Review.status('Iniciando revisão com ' + spec.label + '…');
+
+    try {
+      const settings = window.StockfishManager.loadSettings();
+      const cfg = window.StockfishManager.getProfileConfig(profileOverride || settings.reviewQuality, spec);
+      if (spec.id === 'sf17.1-lite-st' || !window.ReviewChess) await Review.load();
+      if (token !== Review.token) return;
+
+      const full = new window.ReviewChess(); full.loadPgn(selected.pgn);
+      const moves = full.history({ verbose: true });
+      if (!moves.length) throw Error('PGN sem lances');
+      if (moves.length !== positions.length - 1) throw Error('O histórico do PGN não corresponde ao tabuleiro');
+      Review.moves = moves; Review.initial = moves[0].before;
+
+      const posList = new Array(moves.length + 1);
+      const g = new window.ReviewChess(Review.initial);
+      let uciMoves = 'position fen ' + Review.initial + ' moves';
+      posList[0] = { idx: 0, fenKey: Review.initial.split(' ').slice(0, 4).join(' '), turn: g.turn(), isGameOver: g.isGameOver(), isCheckmate: g.isCheckmate(), posCmd: 'position fen ' + Review.initial };
+      for (let i = 0; i < moves.length; i++) {
+        g.move(moves[i].lan); uciMoves += ' ' + moves[i].lan;
+        posList[i + 1] = { idx: i + 1, fenKey: moves[i].after.split(' ').slice(0, 4).join(' '), turn: g.turn(), isGameOver: g.isGameOver(), isCheckmate: g.isCheckmate(), posCmd: uciMoves };
+      }
+
+      const byFen = new Map();
+      for (const p of posList) { if (!byFen.has(p.fenKey)) byFen.set(p.fenKey, []); byFen.get(p.fenKey).push(p); }
+      const uniquePositions = [...byFen.values()].map(arr => arr[0]);
+
+      const metrics = window.StockfishManager.createMetrics(spec, cfg, moves.length);
+      metrics.uniquePositions = uniquePositions.length;
+      metrics.repeatedPositions = posList.length - uniquePositions.length;
+      metrics.eliminatedSearches = metrics.repeatedPositions;
+
+      const keys = [];
+      for (const p of uniquePositions) {
+        keys.push(window.StockfishManager.cacheKey(spec.id, cfg.stage1.depth, p.fenKey, cfg.stage1.multiPv, spec.nnue));
+        keys.push(window.StockfishManager.cacheKey(spec.id, cfg.stage2.depth, p.fenKey, cfg.stage2.multiPv, spec.nnue));
+      }
+      metrics.persistMs += (await window.StockfishManager.preloadCacheKeys(keys)).ms;
+
+      const pInfo = await window.StockfishManager.getWorkerPool(cfg.poolSize, spec, { hashMb: cfg.hashMb, threads: cfg.threads, multiPv: cfg.stage1.multiPv }, Review.makeWorkerLegacy);
+      if (token !== Review.token) return;
+      Review.worker = pInfo.workers[0];
+      metrics.poolSize = pInfo.size; metrics.initMs = pInfo.initMs; metrics.workerInits = pInfo.created; metrics.workerReused = pInfo.reused;
+
+      const tS1 = performance.now();
+      let done = 0, q = 0;
+      await Promise.all(pInfo.workers.map(async (w) => {
+        while (q < uniquePositions.length && token === Review.token) {
+          const p = uniquePositions[q++];
+          const r = await Review.evalPosition(w, p.turn, p.isGameOver, p.isCheckmate, p.posCmd, p.fenKey, cfg.stage1, spec, metrics, 1);
+          if (token !== Review.token) return;
+          for (const cp of (byFen.get(p.fenKey) || [p])) { Review.results[cp.idx] = { ...r }; done++; }
+          Review.updateProgressOnly(done, posList.length, 'Preliminar · ' + done + '/' + posList.length);
+        }
+      }));
+      if (token !== Review.token) return;
+      metrics.stage1Ms = Math.round(performance.now() - tS1);
+      metrics.persistMs += (await window.StockfishManager.flushCacheBatch()).ms;
+
+      // Libera navegação e UI imediatamente após a Etapa 1
+      window.__reviewInProgress = false;
+      window.dispatchEvent(new CustomEvent('review-state', { detail: { running: false } }));
+      const tR1 = performance.now(); Review.refresh(); metrics.renderMs += Math.round(performance.now() - tR1);
+
+      // Etapa 2 assíncrona apenas nos críticos
+      const critSet = new Set();
+      for (let i = 0; i < moves.length; i++) {
+        if (Review.isCriticalPair(moves[i], Review.results[i], Review.results[i + 1])) { critSet.add(posList[i].fenKey); critSet.add(posList[i + 1].fenKey); }
+      }
+      const critPositions = [...critSet].map(fk => byFen.get(fk)[0]);
+      const tS2 = performance.now();
+      if (critPositions.length && token === Review.token) {
+        window.__reviewRefining = true;
+        const refPool = await window.StockfishManager.getWorkerPool(Math.min(2, pInfo.size), spec, { hashMb: cfg.hashMb, threads: cfg.threads, multiPv: cfg.stage2.multiPv }, Review.makeWorkerLegacy);
+        if (token !== Review.token) return;
+        let rq = 0, rd = 0;
+        await Promise.all(refPool.workers.map(async (w) => {
+          while (rq < critPositions.length && token === Review.token) {
+            const p = critPositions[rq++];
+            const r = await Review.evalPosition(w, p.turn, p.isGameOver, p.isCheckmate, p.posCmd, p.fenKey, cfg.stage2, spec, metrics, 2);
+            if (token !== Review.token) return;
+            for (const cp of (byFen.get(p.fenKey) || [p])) Review.results[cp.idx] = { ...r, provisional: false };
+            rd++;
+            Review.updateProgressOnly(rd, critPositions.length, 'Refinando críticos · ' + rd + '/' + critPositions.length);
+            if (rd % 12 === 0 || rd === critPositions.length) {
+              const tRr = performance.now(); Review.refresh(); metrics.renderMs += Math.round(performance.now() - tRr);
+            }
+          }
+        }));
+        if (token !== Review.token) return;
+        metrics.persistMs += (await window.StockfishManager.flushCacheBatch()).ms;
+      }
+
+      window.__reviewRefining = false;
+      window.StockfishManager.ResourceManager.release('review');
+      metrics.stage2Ms = Math.round(performance.now() - tS2);
+      metrics.totalMs = Math.round(performance.now() - tTotal0);
+      Review.updateProgressOnly(posList.length, posList.length, 'Revisão concluída · ' + spec.label + ' (' + (metrics.stage1Ms / 1000).toFixed(1) + 's prel.)');
+      const tR2 = performance.now(); Review.refresh(); metrics.renderMs += Math.round(performance.now() - tR2);
+      window.StockfishManager.finalizeMetrics(metrics);
+    } catch (e) {
+      if (token === Review.token) {
+        window.__reviewInProgress = false;
+        window.__reviewRefining = false;
+        window.StockfishManager.ResourceManager.release('review');
+        window.dispatchEvent(new CustomEvent('review-state', { detail: { running: false } }));
+        Review.status('Revisão: ' + e.message);
+        Review.refresh();
+      }
+    }
+  };
+}

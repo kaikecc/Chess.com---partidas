@@ -15,7 +15,9 @@ $files = @(
   'atualizar.js',
   'balanco.js',
   'game-review-engine.js',
+  'stockfish-manager.js',
   'revisao-integracao.js',
+  'engine-settings.js',
   'three.min.js',
   'pecas-3d.js',
   'balanco-3d.js',
@@ -35,6 +37,14 @@ foreach ($f in $files) {
   } else {
     Write-Warning "Arquivo não encontrado: $f"
   }
+}
+
+# Motores opcionais locais offline
+$engSrc = Join-Path $root 'engines'
+$engDest = Join-Path $dest 'engines'
+if (Test-Path $engSrc) {
+  Remove-Item -Recurse -Force $engDest -ErrorAction SilentlyContinue
+  Copy-Item -Recurse -Force $engSrc $engDest
 }
 
 # Peças PNG offline

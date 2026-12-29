@@ -481,6 +481,7 @@
   }
 
   function isReviewRunning() {
+    if (typeof window.__reviewInProgress === 'boolean') return window.__reviewInProgress;
     return !!(typeof Review !== 'undefined' && Review.worker);
   }
 
@@ -582,18 +583,21 @@
 
     if (rvCta.state === 'opening') {
       mainRvBtn.disabled = true;
+      mainRvBtn.setAttribute('aria-busy', 'true');
       mainRvBtn.classList.add('is-opening');
       mainRvSpinner.hidden = false;
       mainRvLabel.textContent = 'Abrindo revisão...';
-      mainRvMeta.hidden = true;
+      mainRvMeta.textContent = 'Aguarde, você não precisa clicar novamente.';
+      mainRvMeta.hidden = false;
       mainRvProg.hidden = false;
       mainRvProg.classList.add('is-indeterminate');
-      mainRvBar.style.width = '38%';
+      mainRvBar.style.width = '45%';
       return;
     }
 
     if (rvCta.state === 'analyzing') {
       mainRvBtn.disabled = true;
+      mainRvBtn.setAttribute('aria-busy', 'true');
       mainRvBtn.classList.add('is-running');
       mainRvSpinner.hidden = false;
       mainRvLabel.textContent = 'Analisando partida...';
@@ -607,12 +611,12 @@
       if (totalMoves > 0 && pEl && pEl.value > 0) {
         const pct = Math.min(100, Math.round((doneMoves / totalMoves) * 100));
         mainRvBar.style.width = pct + '%';
-        mainRvMeta.textContent = `${doneMoves} de ${totalMoves} lances · ${pct}%`;
+        mainRvMeta.textContent = `${doneMoves} de ${totalMoves} lances · ${pct}% · aguarde`;
         mainRvMeta.hidden = false;
       } else {
         mainRvProg.classList.add('is-indeterminate');
         mainRvBar.style.width = '35%';
-        mainRvMeta.textContent = statusTxt || 'Preparando motor Stockfish...';
+        mainRvMeta.textContent = statusTxt || 'Iniciando motor — não precisa clicar novamente.';
         mainRvMeta.hidden = false;
       }
       return;
@@ -620,6 +624,7 @@
 
     if (rvCta.state === 'error') {
       mainRvBtn.disabled = false;
+      mainRvBtn.removeAttribute('aria-busy');
       mainRvBtn.classList.add('is-error');
       mainRvSpinner.hidden = true;
       mainRvProg.hidden = true;
@@ -630,6 +635,7 @@
     }
 
     mainRvBtn.disabled = false;
+    mainRvBtn.removeAttribute('aria-busy');
     mainRvSpinner.hidden = true;
     mainRvProg.hidden = true;
     mainRvMeta.hidden = true;
@@ -640,6 +646,9 @@
     if (!activeGame || rvCta.state === 'opening' || rvCta.state === 'analyzing' || isReviewRunning()) return;
     if (typeof Review === 'undefined') return;
 
+    // Feedback síncrono imediato antes de qualquer await para evitar duplo clique
+    mainRvBtn.disabled = true;
+    mainRvBtn.setAttribute('aria-busy', 'true');
     const targetGame = activeGame;
     const targetKey = gameKey(targetGame);
     rvCta.errorMsg = '';

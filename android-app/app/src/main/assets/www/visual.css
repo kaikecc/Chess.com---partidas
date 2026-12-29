@@ -1102,7 +1102,7 @@ body .detail .review-panel { display: none; }
 /* Desktop: manter o layout limpo e funcional */
 @media (min-width: 901px) {
   body .stage-inner .rd-qs-bar { margin-bottom: 6px; }
-  body .stage-inner .rd-main-cta-wrap { display: none; }
+  body .stage-inner .rd-main-cta-wrap { display: block; }
   body .rd-rv-card { padding: 12px; }
 }
 
@@ -1548,6 +1548,32 @@ body .review-row .review-eval.score-light-bg .review-score {
   color: var(--rd-ink);
   border: 1px solid var(--rd-border);
   opacity: 1;
+}
+#rd-main-rv-btn {
+  display: inline-flex !important;
+  visibility: visible !important;
+  width: 100%;
+  background: #1BACA6 !important;
+  color: #0E1F1E !important;
+  border: 1px solid #26C6BF !important;
+  opacity: 1 !important;
+}
+#rd-main-rv-btn:disabled {
+  opacity: 0.72 !important;
+}
+#rd-main-rv-btn:hover:not(:disabled) {
+  background: #22C7C0 !important;
+}
+#rd-main-rv-btn.is-opening,
+#rd-main-rv-btn.is-running {
+  background: #253332 !important;
+  color: #EFEEEC !important;
+  border: 1px solid #1BACA6 !important;
+  opacity: 1 !important;
+}
+#rd-main-rv-btn.is-opening .rd-cta-spinner,
+#rd-main-rv-btn.is-running .rd-cta-spinner {
+  border-top-color: #1BACA6;
 }
 .rd-cta-primary.is-error {
   background: #5C2822;
