@@ -200,7 +200,7 @@
     reviewQuality: 'rapido',
     analysisEngine: 'sf17.1-lite-st',
     analysisMaxTimeMs: 500,
-    analysisMultiPv: 2,
+    analysisMultiPv: 1,
     analysisMaxDepth: 14,
     workers: 'auto', // 'auto' | 1 | 2 | 4
     threads: 1,

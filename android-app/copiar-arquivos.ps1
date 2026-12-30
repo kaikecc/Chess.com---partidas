@@ -18,6 +18,7 @@ $files = @(
   'stockfish-manager.js',
   'revisao-integracao.js',
   'engine-settings.js',
+  'interactive-analysis.js',
   'three.min.js',
   'pecas-3d.js',
   'balanco-3d.js',

@@ -2082,3 +2082,234 @@ section.balance {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* ===== Análise Interativa em Tempo Real + MultiPV + Árvore de Variantes ===== */
+.ia-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  width: 100%;
+}
+.ia-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0E1F1E;
+  background: #1BACA6;
+  padding: 4px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.ia-btn {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #3D3A36;
+  background: #302E2B;
+  color: #EFEEEC;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ia-btn.is-active {
+  border-color: #1BACA6;
+  background: rgba(27, 172, 166, 0.16);
+  color: #DDF6F5;
+}
+.ia-btn-return {
+  margin-left: auto;
+  border-color: #81B64C;
+  color: #CFE9B3;
+}
+.ia-btn[hidden],
+.ia-badge[hidden],
+.ia-lines-panel[hidden],
+.ia-state-pill[hidden],
+.ia-tree-wrap[hidden],
+.ia-promo-modal[hidden] {
+  display: none !important;
+}
+.ia-lines-panel {
+  margin-top: 8px;
+  background: #242928;
+  border: 1px solid #3D3A36;
+  border-radius: 10px;
+  padding: 10px;
+  width: 100%;
+}
+.ia-lines-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.ia-lines-head strong { color: #EFEEEC; }
+.ia-lines-head span { color: #BAB8B4; font-variant-numeric: tabular-nums; }
+.ia-state-pill {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(245, 185, 66, 0.18);
+  color: #F5B942;
+  border: 1px solid rgba(245, 185, 66, 0.45);
+}
+.ia-lines-list {
+  display: grid;
+  gap: 5px;
+}
+.ia-line-row {
+  display: grid;
+  grid-template-columns: 54px 48px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: #302E2B;
+  color: #EFEEEC;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.ia-line-row.is-best {
+  border-color: rgba(27, 172, 166, 0.55);
+}
+.ia-line-score {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+}
+.ia-best-tag,
+.ia-rank-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 5px;
+  border-radius: 4px;
+  text-align: center;
+}
+.ia-best-tag {
+  background: #1BACA6;
+  color: #0E1F1E;
+}
+.ia-rank-tag {
+  background: #3D3A36;
+  color: #BAB8B4;
+}
+.ia-line-pv {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #E2E0DC;
+}
+.ia-line-depth {
+  font-size: 11px;
+  color: #BAB8B4;
+  font-variant-numeric: tabular-nums;
+}
+.ia-tree-wrap {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #3D3A36;
+}
+.ia-tree-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #BAB8B4;
+  margin-bottom: 6px;
+}
+.ia-mini-btn {
+  padding: 3px 8px;
+  font-size: 11px;
+  border-radius: 6px;
+  border: 1px solid #5F5C57;
+  background: transparent;
+  color: #E2E0DC;
+  cursor: pointer;
+}
+.ia-mini-btn:disabled { opacity: 0.4; cursor: default; }
+.ia-tree-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ia-tree-chip {
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid #3D3A36;
+  background: #302E2B;
+  color: #EFEEEC;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ia-tree-chip.active {
+  border-color: #1BACA6;
+  background: rgba(27, 172, 166, 0.22);
+}
+.ia-tree-chip.is-branch {
+  border-style: dashed;
+  color: #BCECE9;
+}
+#board .sq.ia-selected {
+  box-shadow: inset 0 0 0 3px #1BACA6 !important;
+}
+#board .sq.ia-legal::after {
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(27, 172, 166, 0.7);
+  pointer-events: none;
+  z-index: 3;
+}
+#board .ia-arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+.ia-promo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+.ia-promo-card {
+  background: #242928;
+  border: 1px solid #3D3A36;
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-align: center;
+  color: #EFEEEC;
+}
+.ia-promo-choices {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ia-promo-choices button {
+  width: 48px;
+  height: 48px;
+  font-size: 26px;
+  border-radius: 8px;
+  border: 1px solid #3D3A36;
+  background: #302E2B;
+  color: #FFFFFF;
+  cursor: pointer;
+}
